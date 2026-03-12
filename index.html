@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1b4332">
+<title>Comprobantes — Marisol</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+  --verde: #1b4332;
+  --verde-med: #2d6a4f;
+  --verde-claro: #52b788;
+  --verde-palido: #d8f3dc;
+  --crema: #fefae0;
+  --arena: #f5f0e8;
+  --dorado: #b5835a;
+  --texto: #1c1c1c;
+  --texto-suave: #5a5a5a;
+  --borde: #ddd8ce;
+  --blanco: #ffffff;
+  --sombra: 0 4px 24px rgba(27,67,50,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--arena);
+  color: var(--texto);
+  min-height: 100vh;
+  padding-bottom: 40px;
+}
+
+/* ── HEADER ── */
+.header {
+  background: var(--verde);
+  padding: 28px 20px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  width: 200px; height: 200px;
+  background: rgba(82,183,136,0.12);
+  border-radius: 50%;
+  top: -60px; right: -40px;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  width: 120px; height: 120px;
+  background: rgba(82,183,136,0.08);
+  border-radius: 50%;
+  bottom: -40px; left: 20px;
+}
+.header-emoji { font-size: 36px; margin-bottom: 6px; display: block; position: relative; z-index: 1; }
+.header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: var(--crema);
+  margin-bottom: 3px;
+  position: relative; z-index: 1;
+}
+.header-sub { font-size: 12px; color: var(--verde-claro); letter-spacing: 1.5px; text-transform: uppercase; position: relative; z-index: 1; }
+
+/* ── CONTENEDOR ── */
+.container { max-width: 540px; margin: 0 auto; padding: 20px 16px; }
+
+/* ── TARJETA ── */
+.card {
+  background: var(--blanco);
+  border-radius: 18px;
+  padding: 22px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--sombra);
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  color: var(--verde);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title .icon {
+  width: 28px; height: 28px;
+  background: var(--verde-palido);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+
+/* ── CAMPOS ── */
+.field { margin-bottom: 14px; }
+.field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--texto-suave);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  border: 1.5px solid var(--borde);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  color: var(--texto);
+  background: var(--arena);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  -webkit-appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--verde-claro);
+  background: var(--blanco);
+}
+.field textarea { resize: vertical; min-height: 72px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ── PRECIO POR HORA ── */
+.precio-display {
+  background: var(--verde-palido);
+  border: 1.5px solid var(--verde-claro);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+.precio-display .label { font-size: 11px; color: var(--verde-med); font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; }
+.precio-display .valor { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--verde); margin-top: 2px; }
+.precio-display .nota { font-size: 11px; color: var(--verde-med); margin-top: 2px; }
+
+/* ── DÍAS ── */
+.dia-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: end;
+}
+.dia-row input { margin-bottom: 0 !important; }
+
+.btn-remove-dia {
+  width: 42px; height: 42px;
+  background: #fff0f0;
+  border: 1.5px solid #ffcccc;
+  border-radius: 10px;
+  color: #e05050;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.btn-remove-dia:hover { background: #ffe0e0; }
+
+.btn-add-dia {
+  width: 100%;
+  background: transparent;
+  border: 1.5px dashed var(--borde);
+  border-radius: 12px;
+  padding: 11px;
+  color: var(--texto-suave);
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+.btn-add-dia:hover { border-color: var(--verde-claro); color: var(--verde); }
+
+/* ── RESUMEN TOTAL ── */
+.total-box {
+  background: var(--verde);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+}
+.total-box .label { font-size: 13px; color: var(--verde-claro); font-weight: 500; }
+.total-box .monto { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--crema); }
+
+/* ── BOTONES ── */
+.btn-generar {
+  width: 100%;
+  background: var(--verde-med);
+  border: none;
+  border-radius: 14px;
+  padding: 17px;
+  color: white;
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 16px rgba(45,106,79,0.35);
+  margin-bottom: 10px;
+}
+.btn-generar:active { transform: scale(0.98); }
+
+.btn-secundario {
+  width: 100%;
+  background: var(--blanco);
+  border: 1.5px solid var(--borde);
+  border-radius: 14px;
+  padding: 14px;
+  color: var(--texto-suave);
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 10px;
+}
+.btn-secundario:active { background: var(--arena); }
+
+/* ── MENSAJE PREVIEW ── */
+#mensajePreview {
+  display: none;
+  background: var(--blanco);
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: var(--sombra);
+  border: 1px solid rgba(0,0,0,0.04);
+  margin-bottom: 16px;
+}
+.msg-titulo {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  color: var(--verde);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.msg-burbuja {
+  background: var(--verde-palido);
+  border-radius: 0 16px 16px 16px;
+  padding: 16px 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--texto);
+  white-space: pre-wrap;
+  border: 1px solid rgba(82,183,136,0.2);
+  margin-bottom: 14px;
+}
+.btn-copiar {
+  width: 100%;
+  background: #25D366;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  color: white;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+}
+.btn-copiar:active { transform: scale(0.98); }
+.btn-pdf-dl {
+  width: 100%;
+  background: var(--dorado);
+  border: none;
+  border-radius: 12px;
+  padding: 13px;
+  color: white;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s;
+}
+.btn-pdf-dl:active { transform: scale(0.98); }
+
+/* ── COMPROBANTE PDF (oculto) ── */
+#comprobantePDF {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 210mm;
+  background: white;
+  font-family: 'Nunito', sans-serif;
+  padding: 16mm 18mm;
+  font-size: 13px;
+  color: #1c1c1c;
+}
+.pdf-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 14px;
+  border-bottom: 3px solid #1b4332;
+  margin-bottom: 20px;
+}
+.pdf-nombre { font-size: 22px; font-weight: 700; color: #1b4332; margin-bottom: 3px; }
+.pdf-sub { font-size: 11px; color: #5a8a6a; }
+.pdf-badge { text-align: right; }
+.pdf-badge-tipo { background: #1b4332; color: white; padding: 5px 14px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 1px; display: inline-block; margin-bottom: 4px; }
+.pdf-badge-num { font-size: 12px; color: #5a5a5a; }
+.pdf-badge-fecha { font-size: 13px; font-weight: 600; color: #1b4332; }
+
+.pdf-cliente-box {
+  background: #f0faf4;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border-left: 4px solid #2d6a4f;
+}
+.pdf-cliente-titulo { font-size: 10px; font-weight: 700; color: #2d6a4f; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+.pdf-cliente-nombre { font-size: 16px; font-weight: 700; color: #1b4332; }
+
+.pdf-tabla { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+.pdf-tabla thead tr { background: #1b4332; color: white; }
+.pdf-tabla thead th { padding: 9px 12px; text-align: left; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase; }
+.pdf-tabla thead th:last-child { text-align: right; }
+.pdf-tabla thead th:nth-child(2), .pdf-tabla thead th:nth-child(3) { text-align: center; }
+.pdf-tabla tbody tr { border-bottom: 1px solid #e8e8e8; }
+.pdf-tabla tbody td { padding: 10px 12px; font-size: 13px; }
+.pdf-tabla tbody td:nth-child(2) { text-align: center; color: #5a5a5a; }
+.pdf-tabla tbody td:nth-child(3) { text-align: right; color: #5a5a5a; }
+.pdf-tabla tbody td:nth-child(4) { text-align: right; font-weight: 600; }
+
+.pdf-total-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+  margin-bottom: 24px;
+}
+.pdf-total-box { width: 240px; }
+.pdf-total-linea {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #e8e8e8;
+  color: #5a5a5a;
+}
+.pdf-total-final {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #1b4332;
+  border-top: 2px solid #1b4332;
+  margin-top: 4px;
+}
+
+.pdf-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid #ddd;
+  margin-top: 8px;
+}
+.pdf-footer-label { font-size: 10px; font-weight: 700; color: #5a5a5a; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+.pdf-footer-valor { font-size: 14px; font-weight: 600; color: #1b4332; }
+
+.pdf-mensaje {
+  margin-top: 24px;
+  background: #f0faf4;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #2d4a3a;
+  font-style: italic;
+}
+
+.pdf-barra { height: 6px; background: linear-gradient(90deg, #1b4332, #52b788, #1b4332); border-radius: 3px; margin-top: 24px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #1b4332;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.3s;
+  z-index: 999;
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span class="header-emoji">🌿</span>
+  <div class="header-title">Mis Comprobantes</div>
+  <div class="header-sub">Trabajo Pedagógico</div>
+</div>
+
+<div class="container">
+
+  <!-- TARJETA: TUS DATOS (fijos) -->
+  <div class="card">
+    <div class="card-title"><span class="icon">👩‍🏫</span> Tus datos</div>
+
+    <div class="field">
+      <label>Tu nombre completo</label>
+      <input type="text" id="miNombre" value="Marisol" placeholder="Tu nombre">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Alias de pago</label>
+        <input type="text" id="miAlias" value="brianbeltran.mp" placeholder="alias.mp">
+      </div>
+      <div class="field">
+        <label>CBU / CVU (opcional)</label>
+        <input type="text" id="miCbu" placeholder="0000000...">
+      </div>
+    </div>
+  </div>
+
+  <!-- TARJETA: PRECIO -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💰</span> Precio por hora</div>
+
+    <div class="precio-display">
+      <div class="label">Valor hora actual (ANDIS)</div>
+      <div class="valor" id="precioDisplay">$ 0</div>
+      <div class="nota">Actualizalo cuando cambie el nomenclador</div>
+    </div>
+
+    <div class="field">
+      <label>Precio por hora (escribí con coma o punto para centavos)</label>
+      <input type="text" id="precioHora" value="13800" placeholder="Ej: 13800 o 13800,50"
+        inputmode="decimal"
+        oninput="actualizarPrecio()"
+        style="font-size:18px;font-weight:700;letter-spacing:0.5px;">
+    </div>
+    <div id="precioError" style="font-size:12px;color:#e05050;margin-top:-10px;margin-bottom:10px;display:none;">
+      ⚠️ Ingresá solo números. Usá coma o punto para centavos. Ej: 13800,50
+    </div>
+  </div>
+
+  <!-- TARJETA: FAMILIA -->
+  <div class="card">
+    <div class="card-title"><span class="icon">👨‍👩‍👧</span> Familia / Alumno</div>
+
+    <div class="field">
+      <label>Nombre de la familia o mamá/papá</label>
+      <input type="text" id="familiaApellido" placeholder="Ej: García, Familia López...">
+    </div>
+    <div class="field">
+      <label>Nombre del alumno/a</label>
+      <input type="text" id="alumnoNombre" placeholder="Nombre del niño/a">
+    </div>
+  </div>
+
+  <!-- TARJETA: DÍAS TRABAJADOS -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📅</span> Días trabajados</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:6px;">
+      <span style="font-size:11px;font-weight:600;color:var(--texto-suave);letter-spacing:0.5px;text-transform:uppercase">Día</span>
+      <span style="font-size:11px;font-weight:600;color:var(--texto-suave);letter-spacing:0.5px;text-transform:uppercase">Fecha</span>
+      <span style="width:42px"></span>
+    </div>
+
+    <div id="diasContainer"></div>
+    <button class="btn-add-dia" onclick="agregarDia()">+ Agregar día</button>
+
+    <div class="total-box" style="margin-top:16px">
+      <div>
+        <div class="label" id="labelDias">0 días · 1 hs/día</div>
+        <div class="label" style="font-size:11px;margin-top:2px">Trabajo pedagógico</div>
+      </div>
+      <div class="monto" id="totalDisplay">$ 0</div>
+    </div>
+  </div>
+
+  <!-- BOTÓN GENERAR -->
+  <button class="btn-generar" onclick="generarTodo()">✦ Generar comprobante</button>
+
+  <!-- RESULTADO -->
+  <div id="mensajePreview">
+    <div class="msg-titulo"><span class="icon" style="background:var(--verde-palido);width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">💬</span> Mensaje para WhatsApp</div>
+    <div class="msg-burbuja" id="mensajeTexto"></div>
+    <button class="btn-copiar" onclick="copiarMensaje()">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M8 4v12a2 2 0 002 2h8a2 2 0 002-2V7.242a2 2 0 00-.602-1.43L16.083 2.57A2 2 0 0014.685 2H10a2 2 0 00-2 2z" stroke="white" stroke-width="2"/><path d="M16 18v2a2 2 0 01-2 2H6a2 2 0 01-2-2V9a2 2 0 012-2h2" stroke="white" stroke-width="2"/></svg>
+      Copiar para WhatsApp
+    </button>
+    <button class="btn-pdf-dl" onclick="descargarPDF()">
+      📄 Descargar comprobante PDF
+    </button>
+  </div>
+
+</div>
+
+<!-- COMPROBANTE PARA PDF (invisible) -->
+<div id="comprobantePDF">
+  <div class="pdf-header">
+    <div>
+      <div class="pdf-nombre" id="pdf-nombre">—</div>
+      <div class="pdf-sub">Servicio de Apoyo Pedagógico</div>
+    </div>
+    <div class="pdf-badge">
+      <div class="pdf-badge-tipo">COMPROBANTE</div><br>
+      <div class="pdf-badge-num" id="pdf-num">—</div>
+      <div class="pdf-badge-fecha" id="pdf-fecha">—</div>
+    </div>
+  </div>
+
+  <div class="pdf-cliente-box">
+    <div class="pdf-cliente-titulo">Familia</div>
+    <div class="pdf-cliente-nombre" id="pdf-cliente">—</div>
+  </div>
+
+  <table class="pdf-tabla">
+    <thead>
+      <tr>
+        <th>Día</th>
+        <th>Fecha</th>
+        <th>Hs.</th>
+        <th>Importe</th>
+      </tr>
+    </thead>
+    <tbody id="pdf-filas"></tbody>
+  </table>
+
+  <div class="pdf-total-row">
+    <div class="pdf-total-box">
+      <div class="pdf-total-linea"><span>Precio/hora</span><span id="pdf-precio-hora">—</span></div>
+      <div class="pdf-total-final"><span>TOTAL</span><span id="pdf-total">—</span></div>
+    </div>
+  </div>
+
+  <div class="pdf-footer">
+    <div>
+      <div class="pdf-footer-label">Forma de pago</div>
+      <div class="pdf-footer-valor">Transferencia bancaria</div>
+    </div>
+    <div>
+      <div class="pdf-footer-label">Alias</div>
+      <div class="pdf-footer-valor" id="pdf-alias">—</div>
+    </div>
+  </div>
+
+  <div class="pdf-mensaje" id="pdf-mensaje-final"></div>
+  <div class="pdf-barra"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ ¡Copiado!</div>
+
+<script>
+// ── DATOS ──
+let diasCount = 0;
+
+// ── INIT ──
+window.onload = () => {
+  actualizarPrecio();
+  agregarDia('Miércoles', '');
+  agregarDia('Lunes', '');
+};
+
+function parsePrecio(valor) {
+  // Acepta: 13800 / 13800.50 / 13800,50 / 13.800,50 / 13,800.50
+  let s = valor.toString().trim();
+  // Si tiene coma Y punto, el último separador es el decimal
+  if (s.includes(',') && s.includes('.')) {
+    const lastComma = s.lastIndexOf(',');
+    const lastDot   = s.lastIndexOf('.');
+    if (lastComma > lastDot) {
+      // formato europeo: 13.800,50
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      // formato americano: 13,800.50
+      s = s.replace(/,/g, '');
+    }
+  } else if (s.includes(',')) {
+    // solo coma → separador decimal europeo
+    s = s.replace(',', '.');
+  }
+  return parseFloat(s) || 0;
+}
+
+function actualizarPrecio() {
+  const raw = document.getElementById('precioHora').value;
+  const p = parsePrecio(raw);
+  const errorEl = document.getElementById('precioError');
+  if (raw.trim() !== '' && p === 0 && raw.trim() !== '0') {
+    errorEl.style.display = 'block';
+  } else {
+    errorEl.style.display = 'none';
+  }
+  document.getElementById('precioDisplay').textContent = formatPeso(p);
+  calcularTotal();
+}
+
+// ── DÍAS ──
+function agregarDia(dia='', fecha='') {
+  const id = diasCount++;
+  const c = document.getElementById('diasContainer');
+  const row = document.createElement('div');
+  row.className = 'dia-row';
+  row.id = 'dia-' + id;
+  row.innerHTML = `
+    <input type="text" placeholder="Ej: Lunes" value="${dia}" class="dia-nombre" onchange="calcularTotal()">
+    <input type="date" value="${fecha}" class="dia-fecha" onchange="calcularTotal()">
+    <button class="btn-remove-dia" onclick="eliminarDia(${id})">×</button>
+  `;
+  c.appendChild(row);
+  calcularTotal();
+}
+
+function eliminarDia(id) {
+  document.getElementById('dia-' + id)?.remove();
+  calcularTotal();
+}
+
+function getDias() {
+  return Array.from(document.querySelectorAll('.dia-row')).map(r => ({
+    nombre: r.querySelector('.dia-nombre').value.trim(),
+    fecha: r.querySelector('.dia-fecha').value,
+  })).filter(d => d.nombre || d.fecha);
+}
+
+function calcularTotal() {
+  const precio = parsePrecio(document.getElementById('precioHora').value);
+  const dias = getDias();
+  const total = precio * dias.length;
+  document.getElementById('totalDisplay').textContent = formatPeso(total);
+  document.getElementById('labelDias').textContent = `${dias.length} día${dias.length !== 1 ? 's' : ''} · 1 hs/día`;
+}
+
+// ── FORMATO ──
+function formatPeso(n) {
+  // Muestra centavos solo si los tiene
+  const tieneCentavos = (n % 1 !== 0);
+  return '$ ' + n.toLocaleString('es-AR', {
+    minimumFractionDigits: tieneCentavos ? 2 : 0,
+    maximumFractionDigits: 2
+  });
+}
+
+function formatFechaCorta(val) {
+  if (!val) return '';
+  const [y, m, d] = val.split('-');
+  return `${d}/${m}`;
+}
+
+function formatFechaLarga(val) {
+  if (!val) return '';
+  const [y, m, d] = val.split('-');
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  return `${parseInt(d)} de ${meses[parseInt(m)-1]} de ${y}`;
+}
+
+function nroComprobante() {
+  const hoy = new Date();
+  return `${hoy.getFullYear()}${String(hoy.getMonth()+1).padStart(2,'0')}${String(hoy.getDate()).padStart(2,'0')}`;
+}
+
+// ── GENERAR TODO ──
+function generarTodo() {
+  const miNombre = document.getElementById('miNombre').value || 'Marisol';
+  const alias = document.getElementById('miAlias').value || '';
+  const cbu = document.getElementById('miCbu').value || '';
+  const familia = document.getElementById('familiaApellido').value || 'Familia';
+  const alumno = document.getElementById('alumnoNombre').value || '';
+  const precio = parsePrecio(document.getElementById('precioHora').value);
+  const dias = getDias();
+
+  if (dias.length === 0) { mostrarToast('⚠️ Agregá al menos un día trabajado'); return; }
+
+  const total = precio * dias.length;
+
+  // ── MENSAJE WHATSAPP ──
+  let lineasDias = dias.map(d => {
+    const fecha = d.fecha ? formatFechaCorta(d.fecha) : '';
+    return `${d.nombre}${fecha ? ' ' + fecha : ''}: ${formatPeso(precio)}`;
+  }).join('\n');
+
+  const descripcion = `${dias.length} Día${dias.length !== 1 ? 's' : ''} trabajo pedagógico 1 hs/Día`;
+
+  let msg = `${familia} te comparto lo solicitado ☺️\n`;
+  msg += `\n${lineasDias}\n`;
+  msg += `\n ${descripcion}. ${formatPeso(total)}\n`;
+  if (alias) msg += `\nAlias: ${alias}`;
+  if (cbu) msg += `\nCBU: ${cbu}`;
+  msg += `\n\nMuchas Gracias 😊 ${miNombre}.`;
+
+  document.getElementById('mensajeTexto').textContent = msg;
+
+  // ── PDF ──
+  document.getElementById('pdf-nombre').textContent = miNombre;
+  document.getElementById('pdf-num').textContent = 'N° ' + nroComprobante();
+  document.getElementById('pdf-fecha').textContent = formatFechaLarga(new Date().toISOString().split('T')[0]);
+  document.getElementById('pdf-cliente').textContent = familia + (alumno ? ' — ' + alumno : '');
+  document.getElementById('pdf-precio-hora').textContent = formatPeso(precio) + '/hs';
+  document.getElementById('pdf-total').textContent = formatPeso(total);
+  document.getElementById('pdf-alias').textContent = alias || '—';
+
+  const filas = dias.map(d => `
+    <tr>
+      <td>${d.nombre}</td>
+      <td style="text-align:center">${d.fecha ? formatFechaCorta(d.fecha) : '—'}</td>
+      <td style="text-align:right">1 hs</td>
+      <td style="text-align:right;font-weight:600">${formatPeso(precio)}</td>
+    </tr>
+  `).join('');
+  document.getElementById('pdf-filas').innerHTML = filas;
+
+  document.getElementById('pdf-mensaje-final').textContent =
+    `${familia} te comparto lo solicitado ☺️  —  ${descripcion}. ${formatPeso(total)}. Muchas Gracias 😊 ${miNombre}.`;
+
+  // Mostrar resultado
+  const preview = document.getElementById('mensajePreview');
+  preview.style.display = 'block';
+  preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── COPIAR ──
+function copiarMensaje() {
+  const texto = document.getElementById('mensajeTexto').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(texto).then(() => mostrarToast('✓ ¡Copiado! Pegalo en WhatsApp'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = texto;
+    document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    mostrarToast('✓ ¡Copiado! Pegalo en WhatsApp');
+  }
+}
+
+// ── PDF ──
+function descargarPDF() {
+  const familia = document.getElementById('familiaApellido').value || 'comprobante';
+  const el = document.getElementById('comprobantePDF');
+  const opt = {
+    margin: 0,
+    filename: `comprobante-${familia.replace(/\s+/g,'-').toLowerCase()}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(el).save();
+}
+
+// ── TOAST ──
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
